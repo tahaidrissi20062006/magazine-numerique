@@ -230,7 +230,7 @@
                                 @foreach($myArticles as $art)
                                     <tr class="hover:bg-gray-50 dark:hover:bg-zinc-900/50">
                                         <td class="py-3 px-2 font-serif font-bold">
-                                            <a href="{{ route('article.show', $art->id) }}" class="hover:text-amber-800 dark:hover:text-amber-400">
+                                            <a href="{{ route('article.show', $art->slug) }}" class="hover:text-amber-800 dark:hover:text-amber-400">
                                                 {{ Str::limit($art->titre, 40) }}
                                             </a>
                                         </td>

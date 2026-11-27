@@ -148,6 +148,77 @@
             </div>
         </form>
 
+        <!-- Article « À LA UNE » (Grand format éditorial) -->
+        @if($featuredArticle)
+            <section class="group bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-zinc-800 shadow-sm mb-14 grid grid-cols-1 lg:grid-cols-12 overflow-hidden transition-colors duration-300">
+                <div class="lg:col-span-7 relative overflow-hidden bg-gray-100 dark:bg-zinc-900 min-h-[280px] lg:min-h-[380px]">
+                    <img src="{{ $featuredArticle->image_url ?? 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=1200' }}"
+                         alt="{{ $featuredArticle->titre }}"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+
+                    <span class="absolute top-4 left-4 bg-black/90 text-white px-3 py-1 text-[10px] uppercase tracking-[0.25em] font-bold">
+                        ★ À la une
+                    </span>
+                </div>
+
+                <div class="lg:col-span-5 p-8 md:p-10 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="text-xs uppercase tracking-widest text-amber-700 dark:text-amber-400 font-bold">
+                                {{ $featuredArticle->categorie }}
+                            </span>
+                            <span class="text-xs text-gray-400">
+                                {{ $featuredArticle->created_at->format('d M Y') }}
+                            </span>
+                        </div>
+
+                        <h2 class="text-3xl font-serif font-bold text-black dark:text-[#f5f3ee] leading-snug mb-4 group-hover:text-amber-900 dark:group-hover:text-amber-400 transition-colors">
+                            <a href="{{ route('article.show', $featuredArticle->slug) }}">
+                                {{ $featuredArticle->titre }}
+                            </a>
+                        </h2>
+
+                        <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-6 line-clamp-4">
+                            {{ $featuredArticle->extrait }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 pb-4 mb-4 border-b border-gray-100 dark:border-zinc-800">
+                            <span>
+                                Par
+                                @if($featuredArticle->user)
+                                    <a href="{{ route('author.show', $featuredArticle->user->id) }}" class="font-bold text-gray-800 dark:text-gray-200 underline hover:text-amber-700">
+                                        {{ $featuredArticle->user->name }}
+                                    </a>
+                                @else
+                                    <span class="font-bold">Rédaction</span>
+                                @endif
+                            </span>
+                            <span>⏱️ {{ $featuredArticle->reading_time }} min • 👁️ {{ $featuredArticle->views }}</span>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <a href="{{ route('article.show', $featuredArticle->slug) }}" class="inline-block bg-black dark:bg-amber-700 text-white px-5 py-2.5 text-xs uppercase tracking-widest font-bold hover:bg-amber-800 transition-colors">
+                                Lire l'article →
+                            </a>
+
+                            @auth
+                                @php $heroSaved = in_array($featuredArticle->id, $favoriteIds); @endphp
+                                <form action="{{ route('favorite.toggle', $featuredArticle->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="text-xs uppercase tracking-widest font-bold text-amber-800 dark:text-amber-400 hover:underline">
+                                        {{ $heroSaved ? '🔖 Enregistré' : '🔖 À lire plus tard' }}
+                                    </button>
+                                </form>
+                            @endauth
+                        </div>
+                    </div>
+                </div>
+            </section>
+        @endif
+
+        <!-- Grille des autres articles -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
 
             @forelse($articles as $article)
@@ -160,7 +231,6 @@
                                 <span class="text-gray-400 text-xs uppercase tracking-widest">L'Époque Illustration</span>
                             @endif
 
-                            {{-- Bouton Signet (« À lire plus tard ») --}}
                             @auth
                                 @php $isSaved = in_array($article->id, $favoriteIds); @endphp
                                 <form action="{{ route('favorite.toggle', $article->id) }}" method="POST" class="absolute top-3 right-3">
@@ -209,7 +279,7 @@
                         </div>
 
                         <div class="flex justify-between items-center border-t border-gray-100 dark:border-zinc-800 pt-4 gap-2">
-                            <a href="{{ route('article.show', $article->id) }}" class="text-sm font-bold border-b border-black dark:border-gray-300 pb-1 hover:text-amber-700 dark:hover:text-amber-400 hover:border-amber-700 transition-all">
+                            <a href="{{ route('article.show', $article->slug) }}" class="text-sm font-bold border-b border-black dark:border-gray-300 pb-1 hover:text-amber-700 dark:hover:text-amber-400 hover:border-amber-700 transition-all">
                                 Lire la suite
                             </a>
                             
@@ -234,9 +304,11 @@
                     </div>
                 </article>
             @empty
-                <div class="col-span-full text-center py-12">
-                    <p class="italic text-gray-500 dark:text-gray-400 font-serif text-lg">Aucun article ne correspond à votre recherche.</p>
-                </div>
+                @if(!$featuredArticle)
+                    <div class="col-span-full text-center py-12">
+                        <p class="italic text-gray-500 dark:text-gray-400 font-serif text-lg">Aucun article ne correspond à votre recherche.</p>
+                    </div>
+                @endif
             @endforelse
 
         </div>
@@ -253,8 +325,7 @@
         function updateThemeButton() {
             const btn = document.getElementById('themeToggleBtn');
             if (!btn) return;
-            const isDark = document.documentElement.classList.contains('dark');
-            btn.textContent = isDark ? '☀️ Mode clair' : '🌙 Mode sombre';
+            btn.textContent = document.documentElement.classList.contains('dark') ? '☀️ Mode clair' : '🌙 Mode sombre';
         }
 
         function toggleDarkMode() {

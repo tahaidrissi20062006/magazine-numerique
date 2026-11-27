@@ -3,18 +3,53 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Article extends Model
 {
     protected $fillable = [
         'user_id',
-        'titre', 
+        'titre',
+        'slug',
         'extrait', 
         'contenu', 
         'categorie',
         'status',
         'image_url'
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Article $article) {
+            if (empty($article->slug)) {
+                $article->slug = static::generateUniqueSlug($article->titre);
+            }
+        });
+
+        static::updating(function (Article $article) {
+            if ($article->isDirty('titre')) {
+                $article->slug = static::generateUniqueSlug($article->titre, $article->id);
+            }
+        });
+    }
+
+    public static function generateUniqueSlug(string $titre, ?int $ignoreId = null): string
+    {
+        $baseSlug = Str::slug($titre) ?: 'article';
+        $slug = $baseSlug;
+        $counter = 2;
+
+        while (
+            static::where('slug', $slug)
+                ->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = $baseSlug . '-' . $counter;
+            $counter++;
+        }
+
+        return $slug;
+    }
 
     public function user()
     {
@@ -51,12 +86,10 @@ class Article extends Model
     {
         $raw = $this->contenu ?? '';
 
-        // Compatibilité avec les anciens articles enregistrés en texte brut
         if (!preg_match('/<(p|h2|h3|ul|ol|blockquote|strong|em)\b/i', $raw)) {
             return nl2br(e($raw));
         }
 
-        // Autoriser uniquement les balises éditoriales sûres de Quill.js et supprimer tout attribut
         $allowedTags = '<h2><h3><p><br><strong><em><u><s><blockquote><ul><ol><li>';
         $clean = strip_tags($raw, $allowedTags);
 

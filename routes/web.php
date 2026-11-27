@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 
 // Pages accessibles par tout le monde
 Route::get('/', [ArticleController::class, 'index'])->name('article.index');
-Route::get('/article/{id}', [ArticleController::class, 'show'])->name('article.show');
+Route::get('/article/{slug}', [ArticleController::class, 'show'])->name('article.show');
 Route::get('/auteur/{id}', [AuthorController::class, 'show'])->name('author.show');
 
 // Pages accessibles UNIQUEMENT aux utilisateurs connectés

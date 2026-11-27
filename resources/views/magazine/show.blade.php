@@ -168,7 +168,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
                     @foreach($relatedArticles as $related)
-                        <a href="{{ route('article.show', $related->id) }}" class="group bg-white dark:bg-[#1a1a1a] p-3 border border-gray-100 dark:border-zinc-800 shadow-sm flex flex-col justify-between hover:border-amber-700 transition-colors">
+                        <a href="{{ route('article.show', $related->slug) }}" class="group bg-white dark:bg-[#1a1a1a] p-3 border border-gray-100 dark:border-zinc-800 shadow-sm flex flex-col justify-between hover:border-amber-700 transition-colors">
                             <div>
                                 <div class="overflow-hidden mb-3 bg-gray-100 dark:bg-zinc-900 aspect-[4/3]">
                                     <img src="{{ $related->image_url ?? 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=600' }}" alt="{{ $related->titre }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">

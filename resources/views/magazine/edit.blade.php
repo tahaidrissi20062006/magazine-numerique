@@ -34,7 +34,7 @@
                 <button type="button" onclick="toggleDarkMode()" id="themeToggleBtn" class="border border-gray-300 dark:border-zinc-700 px-3 py-1.5 text-[11px] uppercase tracking-widest font-bold text-gray-700 dark:text-gray-200">
                     🌙 Mode sombre
                 </button>
-                <a href="{{ route('article.show', $article->id) }}" class="text-sm uppercase tracking-widest font-semibold hover:text-amber-800 dark:hover:text-amber-400 transition-colors">← Retour à l'article</a>
+                <a href="{{ route('article.show', $article->slug) }}" class="text-sm uppercase tracking-widest font-semibold hover:text-amber-800 dark:hover:text-amber-400 transition-colors">← Retour à l'article</a>
             </div>
         </div>
     </nav>

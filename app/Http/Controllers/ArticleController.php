@@ -26,6 +26,17 @@ class ArticleController extends Controller
             $query->where('categorie', $request->input('categorie'));
         }
 
+        // Article « À la une » affiché uniquement sur l'accueil principal (page 1 sans filtre)
+        $showHero = !$request->filled('search')
+            && !$request->filled('categorie')
+            && (int) $request->input('page', 1) === 1;
+
+        $featuredArticle = $showHero ? (clone $query)->first() : null;
+
+        if ($featuredArticle) {
+            $query->where('id', '!=', $featuredArticle->id);
+        }
+
         $articles = $query->paginate(6)->withQueryString();
 
         /** @var \App\Models\User|null $user */
@@ -34,21 +45,29 @@ class ArticleController extends Controller
             ? $user->favorites()->pluck('articles.id')->toArray()
             : [];
 
-        return view('magazine.index', compact('articles', 'favoriteIds'));
+        return view('magazine.index', compact('articles', 'featuredArticle', 'favoriteIds'));
     }
 
-    public function show($id)
+    public function show($slug)
     {
-        $article = Article::with(['user', 'comments.user'])->findOrFail($id);
+        // Redirection automatique si un ancien lien numérique (/article/5) est visité
+        if (ctype_digit((string) $slug)) {
+            $legacyArticle = Article::find($slug);
+            if ($legacyArticle) {
+                return redirect()->route('article.show', $legacyArticle->slug, 301);
+            }
+        }
 
-        // Un brouillon n'est visible que par son créateur ou l'administrateur
+        $article = Article::with(['user', 'comments.user'])
+            ->where('slug', $slug)
+            ->firstOrFail();
+
         if (!$article->isPublished()) {
             $canPreview = Auth::check() && (Auth::id() === $article->user_id || Auth::user()->role === 'admin');
             if (!$canPreview) {
                 abort(404);
             }
         } else {
-            // Incrémenter les vues uniquement pour les articles publiés
             $sessionKey = 'viewed_article_' . $article->id;
             if (!session()->has($sessionKey)) {
                 $article->increment('views');
@@ -101,7 +120,7 @@ class ArticleController extends Controller
         $article = Article::create($validated);
 
         if ($article->status === 'draft') {
-            return redirect()->route('article.show', $article->id)
+            return redirect()->route('article.show', $article->slug)
                 ->with('success', 'Brouillon enregistré ! Vous pouvez le relire ici avant de le publier.');
         }
 
@@ -149,7 +168,7 @@ class ArticleController extends Controller
             ? 'Modifications enregistrées en tant que brouillon.'
             : 'Article publié et mis à jour avec succès !';
 
-        return redirect()->route('article.show', $article->id)->with('success', $message);
+        return redirect()->route('article.show', $article->slug)->with('success', $message);
     }
 
     public function destroy($id)

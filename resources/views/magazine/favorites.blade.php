@@ -48,7 +48,7 @@
                     </div>
 
                     <div class="mt-4 flex justify-between items-center border-t border-gray-100 pt-4">
-                        <a href="{{ route('article.show', $article->id) }}" class="text-sm font-bold border-b border-black pb-1 hover:text-amber-700">
+                        <a href="{{ route('article.show', $article->slug) }}" class="text-sm font-bold border-b border-black pb-1 hover:text-amber-700">
                             Lire la suite
                         </a>
 

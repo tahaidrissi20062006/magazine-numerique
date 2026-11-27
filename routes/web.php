@@ -17,6 +17,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/article/{id}', [ArticleController::class, 'update'])->name('article.update');
     Route::delete('/article/{id}', [ArticleController::class, 'destroy'])->name('article.destroy');
 
+    Route::post('/sauvegarder-article', [ArticleController::class, 'store'])
+    ->middleware('throttle:5,60')
+    ->name('article.store');
+
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');

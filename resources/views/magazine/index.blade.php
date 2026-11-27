@@ -14,52 +14,69 @@
 <body class="bg-[#faf9f6] text-gray-800 font-sans antialiased">
 
    <header class="py-10 border-b border-gray-300 mb-10 relative">
-    <div class="container mx-auto px-4 text-center">
-
-        <div class="md:absolute md:top-8 md:right-8 flex flex-wrap items-center gap-3 mb-6 md:mb-0 justify-center">
+   <!-- Barre supérieure : Profil & Actions -->
+    <nav class="bg-white border-b border-gray-200">
+        <div class="container mx-auto px-4 max-w-6xl py-3 flex flex-wrap items-center justify-between gap-4">
             @auth
-                <div class="text-xs text-left md:text-right mr-1">
-                    <p class="text-gray-500">Bienvenue, <a href="{{ route('author.show', Auth::id()) }}" class="font-bold text-black hover:text-amber-700 underline">{{ Auth::user()->name }}</a></p>
-                    <p class="text-[10px] uppercase tracking-widest font-semibold {{ Auth::user()->role === 'admin' ? 'text-amber-700' : 'text-blue-600' }}">
-                        Status: {{ Auth::user()->role === 'admin' ? 'Architecte (Admin)' : 'Lecteur (Utilisateur)' }}
-                    </p>
+                <div class="flex items-center gap-3 text-xs">
+                    <span class="text-gray-500">
+                        Bienvenue, 
+                        <a href="{{ route('author.show', Auth::id()) }}" class="font-bold text-black hover:text-amber-700 underline">
+                            {{ Auth::user()->name }}
+                        </a>
+                    </span>
+                    <span class="px-2 py-0.5 text-[10px] uppercase tracking-widest font-bold {{ Auth::user()->role === 'admin' ? 'bg-amber-100 text-amber-900' : 'bg-blue-50 text-blue-700' }}">
+                        {{ Auth::user()->role === 'admin' ? 'Architecte (Admin)' : 'Lecteur' }}
+                    </span>
                 </div>
 
-                <a href="{{ route('dashboard') }}" class="inline-block bg-gray-900 text-white px-3 py-2 text-xs uppercase tracking-widest font-bold hover:bg-amber-800 transition-all duration-300 whitespace-nowrap">
-                    {{ Auth::user()->role === 'admin' ? '⚙️ Admin & Dashboard' : '📊 Mon Dashboard' }}
-                </a>
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{{ route('dashboard') }}" class="bg-gray-900 text-white px-3.5 py-2 text-[11px] uppercase tracking-widest font-bold hover:bg-amber-800 transition-colors">
+                        {{ Auth::user()->role === 'admin' ? '⚙️ Admin & Dashboard' : '📊 Mon Dashboard' }}
+                    </a>
 
-                <a href="{{ route('favorite.index') }}" class="inline-block border border-amber-700 text-amber-800 px-3 py-2 text-xs uppercase tracking-widest font-bold hover:bg-amber-700 hover:text-white transition-all duration-300 whitespace-nowrap">
-                    🔖 À lire plus tard
-                </a>
+                    <a href="{{ route('favorite.index') }}" class="border border-amber-700 text-amber-800 px-3.5 py-2 text-[11px] uppercase tracking-widest font-bold hover:bg-amber-700 hover:text-white transition-colors">
+                        🔖 À lire plus tard
+                    </a>
 
-                <a href="{{ route('article.create') }}" class="inline-block border border-black px-4 py-2 text-xs uppercase tracking-widest font-bold hover:bg-black hover:text-white transition-all duration-300 whitespace-nowrap">
-                    + Écrire un article
-                </a>
-                
-                <form action="{{ route('logout') }}" method="POST" class="inline">
-                    @csrf
-                    <button type="submit" class="text-xs uppercase tracking-widest font-bold text-gray-400 hover:text-red-600 transition-colors duration-300 whitespace-nowrap">
-                        Déconnexion 🚪
-                    </button>
-                </form>
+                    <a href="{{ route('article.create') }}" class="border border-black px-3.5 py-2 text-[11px] uppercase tracking-widest font-bold hover:bg-black hover:text-white transition-colors">
+                        + Écrire un article
+                    </a>
+
+                    <form action="{{ route('logout') }}" method="POST" class="inline ml-1">
+                        @csrf
+                        <button type="submit" class="text-[11px] uppercase tracking-widest font-bold text-gray-400 hover:text-red-600 transition-colors">
+                            Déconnexion
+                        </button>
+                    </form>
+                </div>
             @endauth
 
             @guest
-                <a href="{{ route('login') }}" class="text-xs uppercase tracking-widest font-bold text-gray-600 hover:text-black transition-colors duration-300">
-                    Connexion
-                </a>
-                <a href="{{ route('register') }}" class="inline-block border border-black px-4 py-2 text-xs uppercase tracking-widest font-bold hover:bg-black hover:text-white transition-all duration-300 whitespace-nowrap">
-                    Créer un compte
-                </a>
+                <span class="text-[11px] uppercase tracking-widest text-gray-400 font-semibold">
+                    Édition Numérique • 2026
+                </span>
+
+                <div class="flex items-center gap-4">
+                    <a href="{{ route('login') }}" class="text-xs uppercase tracking-widest font-bold text-gray-600 hover:text-black transition-colors">
+                        Connexion
+                    </a>
+                    <a href="{{ route('register') }}" class="border border-black px-4 py-2 text-xs uppercase tracking-widest font-bold hover:bg-black hover:text-white transition-colors">
+                        Créer un compte
+                    </a>
+                </div>
             @endguest
         </div>
-        
-        <p class="text-sm tracking-widest uppercase text-gray-500 mb-2">Art, Culture & Style de vie</p>
-        <h1 class="text-6xl font-serif font-bold text-black tracking-tight">L'Époque</h1>
-        <p class="mt-4 italic text-gray-600">Votre dose quotidienne de culture française</p>
-    </div>
-</header>
+    </nav>
+
+    <!-- En-tête éditorial centré -->
+    <header class="py-12 border-b border-gray-300 mb-10">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-xs tracking-[0.25em] uppercase text-gray-500 mb-3">Art, Culture & Style de vie</p>
+            <h1 class="text-6xl md:text-7xl font-serif font-bold text-black tracking-tight">L'Époque</h1>
+            <p class="mt-4 italic text-gray-600 font-serif">Votre dose quotidienne de culture française</p>
+        </div>
+    </header>
 
     <main class="container mx-auto px-4 max-w-6xl mb-24">
 

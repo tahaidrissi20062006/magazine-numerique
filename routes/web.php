@@ -3,6 +3,7 @@
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoriteController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,10 +47,10 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:10,60')
         ->name('author.bio.update');
 
-    // Dashboard
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    // Dashboard (Auteur + Administration réservée à l'admin)
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::patch('/dashboard/utilisateurs/{id}/role', [DashboardController::class, 'toggleRole'])->name('admin.users.role');
+    Route::delete('/dashboard/utilisateurs/{id}', [DashboardController::class, 'destroyUser'])->name('admin.users.destroy');
 });
 
 require __DIR__.'/auth.php';

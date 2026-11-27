@@ -28,6 +28,7 @@
             <a href="/" class="text-2xl font-serif font-bold">L'Époque</a>
             <div class="flex items-center gap-6">
                 @auth
+                    <a href="{{ route('dashboard') }}" class="text-xs uppercase tracking-widest font-bold text-gray-700 hover:text-black">Dashboard</a>
                     <a href="{{ route('favorite.index') }}" class="text-xs uppercase tracking-widest font-bold text-amber-800 hover:underline">🔖 À lire plus tard</a>
                 @endauth
                 <a href="/" class="text-sm uppercase tracking-widest font-semibold hover:text-amber-800 transition-colors">← Retour à l'accueil</a>
@@ -57,6 +58,9 @@
                 @else
                     <span class="font-semibold text-gray-800 not-italic">Rédaction L'Époque</span>
                 @endif
+            </p>
+            <p class="mt-2 text-xs uppercase tracking-widest text-gray-400 font-semibold">
+                ⏱️ {{ $article->reading_time }} min de lecture • 👁️ {{ $article->views }} vue(s)
             </p>
 
             <div class="mt-6 flex flex-wrap justify-center items-center gap-4">
@@ -124,6 +128,30 @@
                 </a>
             </div>
         </div>
+
+        <!-- Articles similaires (même catégorie) -->
+        @if($relatedArticles->isNotEmpty())
+            <section class="mt-16 pt-10 border-t border-gray-200">
+                <p class="text-xs uppercase tracking-widest text-amber-700 font-bold mb-1">Poursuivre la lecture</p>
+                <h2 class="text-2xl font-serif font-bold mb-6">Dans la même rubrique : {{ $article->categorie }}</h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    @foreach($relatedArticles as $related)
+                        <a href="{{ route('article.show', $related->id) }}" class="group bg-white p-3 border border-gray-100 shadow-sm flex flex-col justify-between hover:border-amber-700 transition-colors">
+                            <div>
+                                <div class="overflow-hidden mb-3 bg-gray-100 aspect-[4/3]">
+                                    <img src="{{ $related->image_url ?? 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=600' }}" alt="{{ $related->titre }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                </div>
+                                <h3 class="font-serif font-bold text-sm text-black line-clamp-2 group-hover:text-amber-800 mb-2">
+                                    {{ $related->titre }}
+                                </h3>
+                            </div>
+                            <p class="text-[11px] text-gray-400">⏱️ {{ $related->reading_time }} min • 👁️ {{ $related->views }}</p>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
         <!-- Espace Commentaires -->
         <section class="mt-16 pt-10 border-t border-gray-300">

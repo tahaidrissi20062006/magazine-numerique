@@ -29,4 +29,10 @@ class Article extends Model
     {
         return $this->belongsToMany(User::class, 'article_user')->withTimestamps();
     }
+
+    public function getReadingTimeAttribute(): int
+    {
+        $wordCount = str_word_count(strip_tags($this->contenu ?? ''));
+        return max(1, (int) ceil($wordCount / 200));
+    }
 }

@@ -16,14 +16,18 @@
    <header class="py-10 border-b border-gray-300 mb-10 relative">
     <div class="container mx-auto px-4 text-center">
 
-        <div class="md:absolute md:top-8 md:right-8 flex flex-wrap items-center gap-4 mb-6 md:mb-0 justify-center">
+        <div class="md:absolute md:top-8 md:right-8 flex flex-wrap items-center gap-3 mb-6 md:mb-0 justify-center">
             @auth
-                <div class="text-xs text-left md:text-right">
+                <div class="text-xs text-left md:text-right mr-1">
                     <p class="text-gray-500">Bienvenue, <a href="{{ route('author.show', Auth::id()) }}" class="font-bold text-black hover:text-amber-700 underline">{{ Auth::user()->name }}</a></p>
                     <p class="text-[10px] uppercase tracking-widest font-semibold {{ Auth::user()->role === 'admin' ? 'text-amber-700' : 'text-blue-600' }}">
                         Status: {{ Auth::user()->role === 'admin' ? 'Architecte (Admin)' : 'Lecteur (Utilisateur)' }}
                     </p>
                 </div>
+
+                <a href="{{ route('dashboard') }}" class="inline-block bg-gray-900 text-white px-3 py-2 text-xs uppercase tracking-widest font-bold hover:bg-amber-800 transition-all duration-300 whitespace-nowrap">
+                    {{ Auth::user()->role === 'admin' ? '⚙️ Admin & Dashboard' : '📊 Mon Dashboard' }}
+                </a>
 
                 <a href="{{ route('favorite.index') }}" class="inline-block border border-amber-700 text-amber-800 px-3 py-2 text-xs uppercase tracking-widest font-bold hover:bg-amber-700 hover:text-white transition-all duration-300 whitespace-nowrap">
                     🔖 À lire plus tard
@@ -150,7 +154,10 @@
                     </div>
 
                     <div>
-                        <p class="text-[11px] text-gray-400 mb-3">💬 {{ $article->comments_count }} commentaire(s)</p>
+                        <div class="flex items-center justify-between text-[11px] text-gray-400 mb-3">
+                            <span>⏱️ {{ $article->reading_time }} min • 👁️ {{ $article->views }} vue(s)</span>
+                            <span>💬 {{ $article->comments_count }}</span>
+                        </div>
 
                         <div class="flex justify-between items-center border-t border-gray-100 pt-4 gap-2">
                             <a href="{{ route('article.show', $article->id) }}" class="text-sm font-bold border-b border-black pb-1 hover:text-amber-700 hover:border-amber-700 transition-all">

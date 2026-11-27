@@ -36,19 +36,33 @@ class ArticleController extends Controller
 
     return view('magazine.index', compact('articles', 'favoriteIds'));
 }
-    public function show($id)
-    
+ public function show($id)
     {
         $article = Article::with(['user', 'comments.user'])->findOrFail($id);
-       /** @var \App\Models\User|null $user */
-$user = Auth::user();
-$isFavorited = $user
-    ? $user->favorites()->where('article_id', $article->id)->exists()
-    : false;
 
-        return view('magazine.show', compact('article', 'isFavorited'));
+        // Incrémenter les vues une seule fois par session de navigation
+        $sessionKey = 'viewed_article_' . $article->id;
+        if (!session()->has($sessionKey)) {
+            $article->increment('views');
+            session()->put($sessionKey, true);
+        }
+
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+        $isFavorited = $user
+            ? $user->favorites()->where('article_id', $article->id)->exists()
+            : false;
+
+        // 3 articles similaires dans la même catégorie
+        $relatedArticles = Article::with('user')
+            ->where('categorie', $article->categorie)
+            ->where('id', '!=', $article->id)
+            ->latest()
+            ->take(3)
+            ->get();
+
+        return view('magazine.show', compact('article', 'isFavorited', 'relatedArticles'));
     }
-
     public function create()
     {
         return view('magazine.create');

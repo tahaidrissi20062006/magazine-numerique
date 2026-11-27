@@ -13,10 +13,11 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
-    'name',
-    'email',
-    'password',
-];
+        'name',
+        'email',
+        'password',
+        'bio',
+    ];
 
     protected $hidden = [
         'password',
@@ -34,6 +35,16 @@ class User extends Authenticatable
     public function articles()
     {
         return $this->hasMany(Article::class);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    public function favorites()
+    {
+        return $this->belongsToMany(Article::class, 'article_user')->withTimestamps();
     }
 
     public function isAdmin(): bool

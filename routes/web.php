@@ -1,14 +1,19 @@
 <?php
 
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\AuthorController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\FavoriteController;
 use Illuminate\Support\Facades\Route;
 
 // Pages accessibles par tout le monde
 Route::get('/', [ArticleController::class, 'index'])->name('article.index');
 Route::get('/article/{id}', [ArticleController::class, 'show'])->name('article.show');
+Route::get('/auteur/{id}', [AuthorController::class, 'show'])->name('author.show');
 
 // Pages accessibles UNIQUEMENT aux utilisateurs connectés
 Route::middleware('auth')->group(function () {
+    // Articles
     Route::get('/ajouter-article', [ArticleController::class, 'create'])->name('article.create');
     Route::post('/sauvegarder-article', [ArticleController::class, 'store'])
         ->middleware('throttle:5,60')
@@ -21,15 +26,30 @@ Route::middleware('auth')->group(function () {
     Route::delete('/article/{id}', [ArticleController::class, 'destroy'])
         ->middleware('throttle:20,60')
         ->name('article.destroy');
-});
 
-    Route::post('/sauvegarder-article', [ArticleController::class, 'store'])
-    ->middleware('throttle:5,60')
-    ->name('article.store');
+    // Commentaires
+    Route::post('/article/{id}/commentaires', [CommentController::class, 'store'])
+        ->middleware('throttle:15,60')
+        ->name('comment.store');
+    Route::delete('/commentaires/{id}', [CommentController::class, 'destroy'])
+        ->middleware('throttle:30,60')
+        ->name('comment.destroy');
 
+    // Favoris (« À lire plus tard »)
+    Route::post('/article/{id}/favori', [FavoriteController::class, 'toggle'])
+        ->middleware('throttle:30,60')
+        ->name('favorite.toggle');
+    Route::get('/a-lire-plus-tard', [FavoriteController::class, 'index'])->name('favorite.index');
+
+    // Biographie du profil auteur
+    Route::put('/profil/bio', [AuthorController::class, 'updateBio'])
+        ->middleware('throttle:10,60')
+        ->name('author.bio.update');
+
+    // Dashboard
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
-
+});
 
 require __DIR__.'/auth.php';

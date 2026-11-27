@@ -16,14 +16,18 @@
    <header class="py-10 border-b border-gray-300 mb-10 relative">
     <div class="container mx-auto px-4 text-center">
 
-        <div class="md:absolute md:top-8 md:right-8 flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-0 justify-center">
+        <div class="md:absolute md:top-8 md:right-8 flex flex-wrap items-center gap-4 mb-6 md:mb-0 justify-center">
             @auth
                 <div class="text-xs text-left md:text-right">
-                    <p class="text-gray-500">Bienvenue, <span class="font-bold text-black">{{ Auth::user()->name }}</span></p>
+                    <p class="text-gray-500">Bienvenue, <a href="{{ route('author.show', Auth::id()) }}" class="font-bold text-black hover:text-amber-700 underline">{{ Auth::user()->name }}</a></p>
                     <p class="text-[10px] uppercase tracking-widest font-semibold {{ Auth::user()->role === 'admin' ? 'text-amber-700' : 'text-blue-600' }}">
                         Status: {{ Auth::user()->role === 'admin' ? 'Architecte (Admin)' : 'Lecteur (Utilisateur)' }}
                     </p>
                 </div>
+
+                <a href="{{ route('favorite.index') }}" class="inline-block border border-amber-700 text-amber-800 px-3 py-2 text-xs uppercase tracking-widest font-bold hover:bg-amber-700 hover:text-white transition-all duration-300 whitespace-nowrap">
+                    🔖 À lire plus tard
+                </a>
 
                 <a href="{{ route('article.create') }}" class="inline-block border border-black px-4 py-2 text-xs uppercase tracking-widest font-bold hover:bg-black hover:text-white transition-all duration-300 whitespace-nowrap">
                     + Écrire un article
@@ -94,19 +98,47 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
 
             @forelse($articles as $article)
-                <article class="group bg-white p-4 border border-gray-100 shadow-sm flex flex-col justify-between">
+                <article class="group bg-white p-4 border border-gray-100 shadow-sm flex flex-col justify-between relative">
                     <div>
-                        <div class="overflow-hidden mb-4 bg-gray-100 aspect-[4/3] flex items-center justify-center border border-gray-200">
+                        <div class="relative overflow-hidden mb-4 bg-gray-100 aspect-[4/3] flex items-center justify-center border border-gray-200">
                             @if($article->image_url)
                                 <img src="{{ $article->image_url }}" alt="{{ $article->titre }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=800';">
                             @else
                                 <span class="text-gray-400 text-xs uppercase tracking-widest">L'Époque Illustration</span>
                             @endif
+
+                            {{-- Bouton Signet (« À lire plus tard ») --}}
+                            @auth
+                                @php $isSaved = in_array($article->id, $favoriteIds); @endphp
+                                <form action="{{ route('favorite.toggle', $article->id) }}" method="POST" class="absolute top-3 right-3">
+                                    @csrf
+                                    <button type="submit" title="{{ $isSaved ? 'Retirer de ma liste' : 'À lire plus tard' }}" class="p-2 bg-white/95 shadow border border-gray-200 hover:border-amber-700 transition-colors">
+                                        @if($isSaved)
+                                            <svg class="w-4 h-4 text-amber-700 fill-current" viewBox="0 0 24 24"><path d="M5 3a2 2 0 00-2 2v16l9-4 9 4V5a2 2 0 00-2-2H5z"/></svg>
+                                        @else
+                                            <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                                        @endif
+                                    </button>
+                                </form>
+                            @else
+                                <a href="{{ route('login') }}" title="Connectez-vous pour enregistrer" class="absolute top-3 right-3 p-2 bg-white/95 shadow border border-gray-200 text-gray-500 hover:text-black">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                                </a>
+                            @endauth
                         </div>
                         
-                        <div class="flex justify-between items-center mb-2">
+                        <div class="flex justify-between items-center mb-2 gap-2">
                             <p class="text-xs uppercase tracking-widest text-amber-700 font-bold">{{ $article->categorie }}</p>
-                            <p class="text-[11px] text-gray-500 italic">Par {{ $article->user->name ?? 'Rédaction' }}</p>
+                            <p class="text-[11px] text-gray-500 italic">
+                                Par 
+                                @if($article->user)
+                                    <a href="{{ route('author.show', $article->user->id) }}" class="font-semibold text-gray-800 hover:text-amber-700 underline">
+                                        {{ $article->user->name }}
+                                    </a>
+                                @else
+                                    <span>Rédaction</span>
+                                @endif
+                            </p>
                         </div>
 
                         <h3 class="text-xl font-serif font-bold text-black mb-2 line-clamp-2 group-hover:text-amber-900 transition-colors">
@@ -117,29 +149,31 @@
                         </p>
                     </div>
 
-                    <div class="mt-4 flex justify-between items-center border-t border-gray-100 pt-4 gap-2">
-                        <a href="{{ route('article.show', $article->id) }}" class="text-sm font-bold border-b border-black pb-1 hover:text-amber-700 hover:border-amber-700 transition-all">
-                            Lire la suite
-                        </a>
-                        
-                        <div class="flex items-center gap-3">
-                            {{-- Modifier : UNIQUEMENT le créateur de l'article --}}
-                            @if(Auth::check() && Auth::id() === $article->user_id)
-                                <a href="{{ route('article.edit', $article->id) }}" class="text-xs uppercase tracking-widest text-amber-700 hover:text-amber-900 font-bold transition-colors">
-                                    Modifier ✏️
-                                </a>
-                            @endif
+                    <div>
+                        <p class="text-[11px] text-gray-400 mb-3">💬 {{ $article->comments_count }} commentaire(s)</p>
 
-                            {{-- Supprimer : l'admin OU le créateur de l'article --}}
-                            @if(Auth::check() && (Auth::user()->role === 'admin' || Auth::id() === $article->user_id))
-                                <form action="{{ route('article.destroy', $article->id) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet article ?');" class="inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-xs uppercase tracking-widest text-red-600 hover:text-red-800 font-bold transition-colors">
-                                        Supprimer 🗑️
-                                    </button>
-                                </form>
-                            @endif
+                        <div class="flex justify-between items-center border-t border-gray-100 pt-4 gap-2">
+                            <a href="{{ route('article.show', $article->id) }}" class="text-sm font-bold border-b border-black pb-1 hover:text-amber-700 hover:border-amber-700 transition-all">
+                                Lire la suite
+                            </a>
+                            
+                            <div class="flex items-center gap-3">
+                                @if(Auth::check() && Auth::id() === $article->user_id)
+                                    <a href="{{ route('article.edit', $article->id) }}" class="text-xs uppercase tracking-widest text-amber-700 hover:text-amber-900 font-bold transition-colors">
+                                        Modifier ✏️
+                                    </a>
+                                @endif
+
+                                @if(Auth::check() && (Auth::user()->role === 'admin' || Auth::id() === $article->user_id))
+                                    <form action="{{ route('article.destroy', $article->id) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet article ?');" class="inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-xs uppercase tracking-widest text-red-600 hover:text-red-800 font-bold transition-colors">
+                                            Supprimer 🗑️
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
                         </div>
                     </div>
                 </article>

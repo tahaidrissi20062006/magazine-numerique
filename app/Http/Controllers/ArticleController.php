@@ -9,9 +9,18 @@ use Illuminate\Support\Str;
 
 class ArticleController extends Controller
 {
-    public function index(Request $request)
+   public function index(Request $request)
     {
         $query = Article::published()->with('user')->withCount('comments')->latest();
+
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+
+        // Filtre « Mes auteurs suivis »
+        if ($request->boolean('abonnements') && $user) {
+            $followedIds = $user->following()->pluck('users.id');
+            $query->whereIn('user_id', $followedIds);
+        }
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -26,9 +35,10 @@ class ArticleController extends Controller
             $query->where('categorie', $request->input('categorie'));
         }
 
-        // Article « À la une » affiché uniquement sur l'accueil principal (page 1 sans filtre)
+        // Article « À la une » affiché uniquement sur l'accueil principal sans filtre actif
         $showHero = !$request->filled('search')
             && !$request->filled('categorie')
+            && !$request->boolean('abonnements')
             && (int) $request->input('page', 1) === 1;
 
         $featuredArticle = $showHero ? (clone $query)->first() : null;
@@ -39,8 +49,6 @@ class ArticleController extends Controller
 
         $articles = $query->paginate(6)->withQueryString();
 
-        /** @var \App\Models\User|null $user */
-        $user = Auth::user();
         $favoriteIds = $user
             ? $user->favorites()->pluck('articles.id')->toArray()
             : [];

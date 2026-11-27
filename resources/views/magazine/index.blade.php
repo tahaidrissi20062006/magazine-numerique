@@ -88,20 +88,28 @@
             <h1 class="text-6xl md:text-7xl font-serif font-bold text-black dark:text-[#f5f3ee] tracking-tight">L'Époque</h1>
             <p class="mt-4 italic text-gray-600 dark:text-gray-400 font-serif">Votre dose quotidienne de culture française</p>
 
-            <!-- Onglets rapides par catégorie -->
+           <!-- Onglets rapides par catégorie + Mes auteurs suivis -->
             <div class="mt-8 pt-6 border-t border-gray-200 dark:border-zinc-800 flex flex-wrap justify-center items-center gap-6 md:gap-10">
                 @php
                     $categories = ['Culture', 'Mode', 'Art', 'Style de vie'];
                     $currentCat = request('categorie');
+                    $isFollowingFilter = request()->boolean('abonnements');
                 @endphp
 
                 <a href="{{ route('article.index') }}"
-                   class="pb-2 text-xs uppercase tracking-[0.2em] transition-colors {{ !$currentCat ? 'border-b-2 border-amber-700 text-amber-800 dark:text-amber-400 font-bold' : 'text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white font-semibold' }}">
+                   class="pb-2 text-xs uppercase tracking-[0.2em] transition-colors {{ (!$currentCat && !$isFollowingFilter) ? 'border-b-2 border-amber-700 text-amber-800 dark:text-amber-400 font-bold' : 'text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white font-semibold' }}">
                     Tout
                 </a>
 
+                @auth
+                    <a href="{{ route('article.index', ['abonnements' => 1]) }}"
+                       class="pb-2 text-xs uppercase tracking-[0.2em] transition-colors {{ $isFollowingFilter ? 'border-b-2 border-amber-700 text-amber-800 dark:text-amber-400 font-bold' : 'text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white font-semibold' }}">
+                        ★ Mes auteurs suivis
+                    </a>
+                @endauth
+
                 @foreach($categories as $cat)
-                    <a href="{{ route('article.index', ['categorie' => $cat]) }}"
+                    <a href="{{ route('article.index', array_filter(['categorie' => $cat, 'abonnements' => $isFollowingFilter ? 1 : null])) }}"
                        class="pb-2 text-xs uppercase tracking-[0.2em] transition-colors {{ $currentCat === $cat ? 'border-b-2 border-amber-700 text-amber-800 dark:text-amber-400 font-bold' : 'text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white font-semibold' }}">
                         {{ $cat }}
                     </a>
@@ -120,7 +128,10 @@
 
         <!-- Barre de recherche + Filtre par catégorie -->
         <form action="{{ route('article.index') }}" method="GET" class="bg-white dark:bg-[#1a1a1a] p-4 mb-10 border border-gray-200 dark:border-zinc-800 shadow-sm flex flex-col md:flex-row gap-4 items-center transition-colors duration-300">
-            <input 
+        @if(request()->boolean('abonnements'))
+                <input type="hidden" name="abonnements" value="1">
+            @endif  
+        <input 
                 type="text" 
                 name="search" 
                 value="{{ request('search') }}" 
@@ -140,7 +151,7 @@
                 <button type="submit" class="w-full md:w-auto bg-black dark:bg-amber-700 text-white px-6 py-2.5 text-xs uppercase tracking-widest font-bold hover:bg-amber-800 dark:hover:bg-amber-600 transition-colors">
                     Rechercher
                 </button>
-                @if(request()->filled('search') || request()->filled('categorie'))
+                @if(request()->filled('search') || request()->filled('categorie') || request()->boolean('abonnements'))
                     <a href="{{ route('article.index') }}" class="px-4 py-2.5 border border-gray-300 dark:border-zinc-700 text-xs uppercase tracking-widest font-bold text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white flex items-center">
                         Réinitialiser
                     </a>

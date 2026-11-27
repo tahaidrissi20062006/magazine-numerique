@@ -47,6 +47,16 @@ class User extends Authenticatable
         return $this->belongsToMany(Article::class, 'article_user')->withTimestamps();
     }
 
+    public function following()
+    {
+        return $this->belongsToMany(User::class, 'author_user', 'follower_id', 'author_id')->withTimestamps();
+    }
+
+    public function followers()
+    {
+        return $this->belongsToMany(User::class, 'author_user', 'author_id', 'follower_id')->withTimestamps();
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

@@ -27,6 +27,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/article/{id}', [ArticleController::class, 'destroy'])
         ->middleware('throttle:20,60')
         ->name('article.destroy');
+    // Abonnement aux auteurs et biographie
+    Route::post('/auteur/{id}/suivre', [AuthorController::class, 'toggleFollow'])
+        ->middleware('throttle:30,60')
+        ->name('author.follow');
+    Route::put('/profil/bio', [AuthorController::class, 'updateBio'])
+        ->middleware('throttle:10,60')
+        ->name('author.bio.update');    
 
     // Commentaires
     Route::post('/article/{id}/commentaires', [CommentController::class, 'store'])

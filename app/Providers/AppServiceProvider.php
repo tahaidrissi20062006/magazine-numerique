@@ -25,5 +25,8 @@ class AppServiceProvider extends ServiceProvider
         if (config('app.env') === 'production' || env('APP_URL') !== 'http://localhost') {
             URL::forceScheme('https');
         }
+        if ($this->app->environment('production')) {
+    \Illuminate\Support\Facades\URL::forceScheme('https');
+}
     }
 }

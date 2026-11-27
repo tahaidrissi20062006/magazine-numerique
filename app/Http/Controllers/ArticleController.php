@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class ArticleController extends Controller
 {
@@ -89,20 +90,20 @@ class ArticleController extends Controller
             abort(403, 'Accès refusé : seul le créateur de cet article peut le modifier.');
         }
 
-        $validated = $request->validate([
-            'titre' => 'required|string|max:255',
-            'extrait' => 'required|string',
-            'contenu' => 'required|string',
-            'categorie' => 'required|string',
-            'image_url' => 'nullable|url',
-            'image' => 'nullable|image|max:2048',
-        ]);
+      $validated = $request->validate([
+    'titre' => 'required|string|max:255',
+    'extrait' => 'required|string|max:500',
+    'contenu' => 'required|string|max:20000',
+    'categorie' => 'required|in:Culture,Mode,Art,Style de vie',
+    'image_url' => 'nullable|url|starts_with:https://|max:500',
+    'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+]);
 
-        if ($request->hasFile('image')) {
-            $imageName = time() . '.' . $request->image->extension();
-            $request->image->move(public_path('images'), $imageName);
-            $validated['image_url'] = asset('images/' . $imageName);
-        }
+if ($request->hasFile('image')) {
+    $imageName = Str::uuid() . '.' . $request->image->extension();
+    $request->image->move(public_path('images'), $imageName);
+    $validated['image_url'] = asset('images/' . $imageName);
+}
 
         $article->update($validated);
 

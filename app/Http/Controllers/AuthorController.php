@@ -10,8 +10,12 @@ class AuthorController extends Controller
 {
     public function show($id)
     {
-        $author = User::withCount('articles')->findOrFail($id);
+        $author = User::withCount(['articles' => function ($query) {
+            $query->published();
+        }])->findOrFail($id);
+
         $articles = $author->articles()
+            ->published()
             ->with('user')
             ->withCount('comments')
             ->latest()

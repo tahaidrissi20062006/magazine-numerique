@@ -9,42 +9,51 @@ use Illuminate\Support\Str;
 
 class ArticleController extends Controller
 {
-   public function index(Request $request)
-{
-    $query = Article::with('user')->withCount('comments')->latest();
+    public function index(Request $request)
+    {
+        $query = Article::published()->with('user')->withCount('comments')->latest();
 
-    if ($request->filled('search')) {
-        $search = $request->input('search');
-        $query->where(function ($q) use ($search) {
-            $q->where('titre', 'like', "%{$search}%")
-              ->orWhere('extrait', 'like', "%{$search}%")
-              ->orWhere('contenu', 'like', "%{$search}%");
-        });
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('titre', 'like', "%{$search}%")
+                  ->orWhere('extrait', 'like', "%{$search}%")
+                  ->orWhere('contenu', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('categorie')) {
+            $query->where('categorie', $request->input('categorie'));
+        }
+
+        $articles = $query->paginate(6)->withQueryString();
+
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+        $favoriteIds = $user
+            ? $user->favorites()->pluck('articles.id')->toArray()
+            : [];
+
+        return view('magazine.index', compact('articles', 'favoriteIds'));
     }
 
-    if ($request->filled('categorie')) {
-        $query->where('categorie', $request->input('categorie'));
-    }
-
-    $articles = $query->paginate(6)->withQueryString();
-
-    /** @var \App\Models\User|null $user */
-    $user = Auth::user();
-    $favoriteIds = $user
-        ? $user->favorites()->pluck('articles.id')->toArray()
-        : [];
-
-    return view('magazine.index', compact('articles', 'favoriteIds'));
-}
- public function show($id)
+    public function show($id)
     {
         $article = Article::with(['user', 'comments.user'])->findOrFail($id);
 
-        // Incrémenter les vues une seule fois par session de navigation
-        $sessionKey = 'viewed_article_' . $article->id;
-        if (!session()->has($sessionKey)) {
-            $article->increment('views');
-            session()->put($sessionKey, true);
+        // Un brouillon n'est visible que par son créateur ou l'administrateur
+        if (!$article->isPublished()) {
+            $canPreview = Auth::check() && (Auth::id() === $article->user_id || Auth::user()->role === 'admin');
+            if (!$canPreview) {
+                abort(404);
+            }
+        } else {
+            // Incrémenter les vues uniquement pour les articles publiés
+            $sessionKey = 'viewed_article_' . $article->id;
+            if (!session()->has($sessionKey)) {
+                $article->increment('views');
+                session()->put($sessionKey, true);
+            }
         }
 
         /** @var \App\Models\User|null $user */
@@ -53,8 +62,8 @@ class ArticleController extends Controller
             ? $user->favorites()->where('article_id', $article->id)->exists()
             : false;
 
-        // 3 articles similaires dans la même catégorie
-        $relatedArticles = Article::with('user')
+        $relatedArticles = Article::published()
+            ->with('user')
             ->where('categorie', $article->categorie)
             ->where('id', '!=', $article->id)
             ->latest()
@@ -63,6 +72,7 @@ class ArticleController extends Controller
 
         return view('magazine.show', compact('article', 'isFavorited', 'relatedArticles'));
     }
+
     public function create()
     {
         return view('magazine.create');
@@ -71,12 +81,13 @@ class ArticleController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'titre' => 'required|string|max:255',
-            'extrait' => 'required|string|max:500',
-            'contenu' => 'required|string|max:20000',
+            'titre'     => 'required|string|max:255',
+            'extrait'   => 'required|string|max:500',
+            'contenu'   => 'required|string|max:30000',
             'categorie' => 'required|in:Culture,Mode,Art,Style de vie',
+            'status'    => 'required|in:published,draft',
             'image_url' => 'nullable|url|starts_with:https://|max:500',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'image'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         if ($request->hasFile('image')) {
@@ -87,7 +98,12 @@ class ArticleController extends Controller
 
         $validated['user_id'] = Auth::id();
 
-        Article::create($validated);
+        $article = Article::create($validated);
+
+        if ($article->status === 'draft') {
+            return redirect()->route('article.show', $article->id)
+                ->with('success', 'Brouillon enregistré ! Vous pouvez le relire ici avant de le publier.');
+        }
 
         return redirect()->route('article.index')->with('success', 'Article publié avec succès !');
     }
@@ -112,12 +128,13 @@ class ArticleController extends Controller
         }
 
         $validated = $request->validate([
-            'titre' => 'required|string|max:255',
-            'extrait' => 'required|string|max:500',
-            'contenu' => 'required|string|max:20000',
+            'titre'     => 'required|string|max:255',
+            'extrait'   => 'required|string|max:500',
+            'contenu'   => 'required|string|max:30000',
             'categorie' => 'required|in:Culture,Mode,Art,Style de vie',
+            'status'    => 'required|in:published,draft',
             'image_url' => 'nullable|url|starts_with:https://|max:500',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'image'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         if ($request->hasFile('image')) {
@@ -128,7 +145,11 @@ class ArticleController extends Controller
 
         $article->update($validated);
 
-        return redirect()->route('article.show', $article->id)->with('success', 'Article modifié avec succès !');
+        $message = $article->status === 'draft'
+            ? 'Modifications enregistrées en tant que brouillon.'
+            : 'Article publié et mis à jour avec succès !';
+
+        return redirect()->route('article.show', $article->id)->with('success', $message);
     }
 
     public function destroy($id)

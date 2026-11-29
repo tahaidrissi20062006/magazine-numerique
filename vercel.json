@@ -9,8 +9,7 @@
   },
   "routes": [
     {
-      "src": "/(css|js|images|uploads|build)/(.*)",
-      "dest": "/$1/$2"
+      "handle": "filesystem"
     },
     {
       "src": "/(.*)",

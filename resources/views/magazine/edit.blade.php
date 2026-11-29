@@ -82,7 +82,18 @@
             <div class="mb-6">
                 <label for="image_url" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">Lien de l'image de couverture (HTTPS)</label>
                 <input type="url" id="image_url" name="image_url" value="{{ old('image_url', str_starts_with((string) $article->image_url, 'data:image/') ? '' : $article->image_url) }}" class="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 bg-white dark:bg-[#121212] dark:text-gray-100 focus:border-amber-700 outline-none transition-colors" placeholder="https://images.unsplash.com/...">
+                @if(str_starts_with((string) $article->image_url, 'data:image/'))
+                    <p class="text-xs text-amber-700 dark:text-amber-400 mt-1">✓ Une image importée depuis votre appareil est actuellement enregistrée.</p>
+                @endif
                 @error('image_url')
+                    <p class="text-red-500 text-xs mt-1 font-semibold">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="mb-6">
+                <label for="image" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">Ou importer une nouvelle image (JPG, PNG, WEBP — max 1,5 Mo)</label>
+                <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" class="w-full px-4 py-2.5 border border-gray-300 dark:border-zinc-700 bg-white dark:bg-[#121212] dark:text-gray-100 text-sm focus:border-amber-700 outline-none transition-colors">
+                @error('image')
                     <p class="text-red-500 text-xs mt-1 font-semibold">{{ $message }}</p>
                 @enderror
             </div>

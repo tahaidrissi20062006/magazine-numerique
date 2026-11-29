@@ -43,7 +43,7 @@
     <main class="container mx-auto px-4 max-w-3xl mb-24">
         <h1 class="text-4xl font-serif font-bold mb-8 text-center dark:text-[#f5f3ee]">Écrire un nouvel article</h1>
 
-        <form id="articleForm" action="{{ route('article.store') }}" method="POST" class="bg-white dark:bg-[#1a1a1a] p-8 shadow-sm border border-gray-100 dark:border-zinc-800">
+        <form id="articleForm" action="{{ route('article.store') }}" method="POST" enctype="multipart/form-data" class="bg-white dark:bg-[#1a1a1a] p-8 shadow-sm border border-gray-100 dark:border-zinc-800">
             @csrf
 
             <div class="mb-6">
@@ -82,6 +82,14 @@
                 <label for="image_url" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">Lien de l'image de couverture (HTTPS)</label>
                 <input type="url" id="image_url" name="image_url" value="{{ old('image_url') }}" class="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 bg-white dark:bg-[#121212] dark:text-gray-100 focus:border-amber-700 outline-none transition-colors" placeholder="https://images.unsplash.com/...">
                 @error('image_url')
+                    <p class="text-red-500 text-xs mt-1 font-semibold">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="mb-6">
+                <label for="image" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">Ou importer une image depuis votre appareil (JPG, PNG, WEBP — max 1,5 Mo)</label>
+                <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" class="w-full px-4 py-2.5 border border-gray-300 dark:border-zinc-700 bg-white dark:bg-[#121212] dark:text-gray-100 text-sm focus:border-amber-700 outline-none transition-colors">
+                @error('image')
                     <p class="text-red-500 text-xs mt-1 font-semibold">{{ $message }}</p>
                 @enderror
             </div>

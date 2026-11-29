@@ -88,8 +88,14 @@
             <p class="text-xs tracking-[0.25em] uppercase text-gray-500 dark:text-gray-400 mb-3">
                 {{ setting('site_tagline', 'Art, Culture & Style de vie') }}
             </p>
-            @if(setting('logo_path'))
-                <img src="{{ asset(setting('logo_path')) }}" alt="{{ setting('site_name', "L'Époque") }}" class="h-16 md:h-20 mx-auto object-contain">
+            @php
+                $logoPath = setting('logo_path');
+                $logoSrc = $logoPath
+                    ? (str_starts_with($logoPath, 'data:') ? $logoPath : asset($logoPath))
+                    : null;
+            @endphp
+            @if($logoSrc)
+                <img src="{{ $logoSrc }}" alt="{{ setting('site_name', "L'Époque") }}" class="h-16 md:h-20 mx-auto object-contain">
             @else
                 <h1 class="text-6xl md:text-7xl font-serif font-bold text-black dark:text-[#f5f3ee] tracking-tight">
                     {{ setting('site_name', "L'Époque") }}
@@ -306,13 +312,11 @@
                             </a>
                             
                             <div class="flex items-center gap-3">
-                                @if(Auth::check() && Auth::id() === $article->user_id)
+                                @if(Auth::check() && (Auth::user()->role === 'admin' || Auth::id() === $article->user_id))
                                     <a href="{{ route('article.edit', $article->id) }}" class="text-xs uppercase tracking-widest text-amber-700 dark:text-amber-400 hover:text-amber-900 font-bold transition-colors">
                                         Modifier ✏️
                                     </a>
-                                @endif
 
-                                @if(Auth::check() && (Auth::user()->role === 'admin' || Auth::id() === $article->user_id))
                                     <form action="{{ route('article.destroy', $article->id) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet article ?');" class="inline">
                                         @csrf
                                         @method('DELETE')

@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 class ArticleController extends Controller
 {
-   public function index(Request $request)
+    public function index(Request $request)
     {
         $query = Article::published()->with('user')->withCount('comments')->latest();
 
@@ -22,13 +22,13 @@ class ArticleController extends Controller
             $query->whereIn('user_id', $followedIds);
         }
 
-      if ($request->filled('search')) {
-         $search = trim($request->input('search'));
-         $query->where(function ($q) use ($search) {
-             $q->where('titre', 'like', "%{$search}%")
-               ->orWhere('extrait', 'like', "%{$search}%");
-         });
-     }
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('titre', 'like', "%{$search}%")
+                  ->orWhere('extrait', 'like', "%{$search}%");
+            });
+        }
 
         if ($request->filled('categorie')) {
             $query->where('categorie', $request->input('categorie'));
@@ -133,13 +133,12 @@ class ArticleController extends Controller
         return redirect()->route('article.index')->with('success', 'Article publié avec succès !');
     }
 
-
     public function edit($id)
     {
         $article = Article::findOrFail($id);
 
-        if (Auth::id() !== $article->user_id) {
-            abort(403, 'Accès refusé : seul le créateur de cet article peut le modifier.');
+        if (Auth::user()->role !== 'admin' && Auth::id() !== $article->user_id) {
+            abort(403, 'Accès refusé : seul le créateur de cet article ou un administrateur peut le modifier.');
         }
 
         return view('magazine.edit', compact('article'));
@@ -150,7 +149,7 @@ class ArticleController extends Controller
         $article = Article::findOrFail($id);
 
         if (Auth::user()->role !== 'admin' && Auth::id() !== $article->user_id) {
-            abort(403, 'Accès refusé : seul le créateur de cet article peut le modifier.');
+            abort(403, 'Accès refusé : seul le créateur de cet article ou un administrateur peut le modifier.');
         }
 
         $validated = $request->validate([
@@ -190,6 +189,7 @@ class ArticleController extends Controller
 
         return redirect()->route('article.index')->with('success', 'Article supprimé !');
     }
+
     private function handleImageUpload(Request $request): string
     {
         $file = $request->file('image');

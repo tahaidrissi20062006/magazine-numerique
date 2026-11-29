@@ -60,7 +60,7 @@
                 <span class="text-xs uppercase tracking-widest font-bold">
                     📝 Mode Aperçu (Brouillon) — Cet article n'est pas encore visible sur la page d'accueil.
                 </span>
-                @if(Auth::id() === $article->user_id)
+                @if(Auth::check() && (Auth::user()->role === 'admin' || Auth::id() === $article->user_id))
                     <a href="{{ route('article.edit', $article->id) }}" class="bg-amber-800 text-white px-3 py-1.5 text-[11px] uppercase tracking-widest font-bold hover:bg-amber-900">
                         Modifier / Publier
                     </a>
@@ -106,11 +106,9 @@
                 @endauth
 
                 @if(Auth::check() && (Auth::user()->role === 'admin' || Auth::id() === $article->user_id))
-                    @if(Auth::id() === $article->user_id)
-                        <a href="{{ route('article.edit', $article->id) }}" class="border border-amber-700 text-amber-800 dark:text-amber-400 px-4 py-2 text-xs uppercase tracking-widest font-bold hover:bg-amber-700 hover:text-white transition-colors">
-                            Modifier l'article ✏️
-                        </a>
-                    @endif
+                    <a href="{{ route('article.edit', $article->id) }}" class="border border-amber-700 text-amber-800 dark:text-amber-400 px-4 py-2 text-xs uppercase tracking-widest font-bold hover:bg-amber-700 hover:text-white transition-colors">
+                        Modifier l'article ✏️
+                    </a>
 
                     <form action="{{ route('article.destroy', $article->id) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet article ?');">
                         @csrf

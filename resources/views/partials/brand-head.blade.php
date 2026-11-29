@@ -1,10 +1,13 @@
 @php
     $brandColor = setting('primary_color', '#b45309');
     $faviconPath = setting('favicon_path');
+    $faviconHref = $faviconPath
+        ? (str_starts_with($faviconPath, 'data:') ? $faviconPath : asset($faviconPath))
+        : null;
 @endphp
 
-@if($faviconPath)
-    <link rel="icon" href="{{ asset($faviconPath) }}">
+@if($faviconHref)
+    <link rel="icon" href="{{ $faviconHref }}">
 @endif
 
 <style>

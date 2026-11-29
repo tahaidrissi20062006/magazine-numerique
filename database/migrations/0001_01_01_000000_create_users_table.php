@@ -56,7 +56,7 @@ Schema::create('users', function (Blueprint $table) {
     $table->timestamp('email_verified_at')->nullable();
     $table->string('password');
     
-    // 👈 أضف هذا السطر هنا لتحديد الدور
+    
     $table->string('role')->default('user'); 
     
     $table->rememberToken();

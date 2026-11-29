@@ -7,11 +7,15 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoriteController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SettingController;
-
+use App\Http\Controllers\CategoryController;
 // Pages accessibles par tout le monde
 Route::get('/', [ArticleController::class, 'index'])->name('article.index');
 Route::get('/article/{slug}', [ArticleController::class, 'show'])->name('article.show');
 Route::get('/auteur/{id}', [AuthorController::class, 'show'])->name('author.show');
+
+Route::post('/admin/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
+Route::put('/admin/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
+Route::delete('/admin/categories/{category}', [CategoryController::class, 'destroy'])->name('admin.categories.destroy');
 
 // Pages accessibles UNIQUEMENT aux utilisateurs connectés
 Route::middleware('auth')->group(function () {

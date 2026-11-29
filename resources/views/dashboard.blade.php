@@ -99,18 +99,18 @@
                     </div>
                 </div>
 
-                <!-- Répartition par catégorie -->
+                <!-- Répartition dynamique par catégorie -->
                 <div class="bg-white dark:bg-[#1a1a1a] p-6 border border-gray-200 dark:border-zinc-800 shadow-sm">
                     <h2 class="text-lg font-serif font-bold mb-4 dark:text-[#f5f3ee]">Répartition des articles par rubrique</h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        @foreach(['Culture', 'Mode', 'Art', 'Style de vie'] as $cat)
+                        @foreach($allCategories as $cat)
                             @php
-                                $count = $stats['by_category'][$cat] ?? 0;
+                                $count = $stats['by_category'][$cat->name] ?? 0;
                                 $percent = $stats['total_articles'] > 0 ? round(($count / $stats['total_articles']) * 100) : 0;
                             @endphp
                             <div class="p-4 bg-[#faf9f6] dark:bg-[#121212] border border-gray-100 dark:border-zinc-800">
                                 <div class="flex justify-between text-xs font-bold uppercase tracking-wider mb-2">
-                                    <span>{{ $cat }}</span>
+                                    <span>{{ $cat->name }}</span>
                                     <span class="text-amber-800 dark:text-amber-400">{{ $count }} ({{ $percent }}%)</span>
                                 </div>
                                 <div class="w-full bg-gray-200 dark:bg-zinc-800 h-2">
@@ -118,6 +118,68 @@
                                 </div>
                             </div>
                         @endforeach
+                    </div>
+                </div>
+
+                <!-- Gestion des rubriques (Catégories dynamiques) -->
+                <div class="bg-white dark:bg-[#1a1a1a] p-6 border border-gray-200 dark:border-zinc-800 shadow-sm">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                        <div>
+                            <p class="text-xs uppercase tracking-widest text-amber-700 dark:text-amber-400 font-bold">Architecture éditoriale</p>
+                            <h2 class="text-2xl font-serif font-bold text-black dark:text-[#f5f3ee]">Gestion des rubriques ({{ $allCategories->count() }})</h2>
+                        </div>
+
+                        <form action="{{ route('admin.categories.store') }}" method="POST" class="flex flex-col sm:flex-row gap-2">
+                            @csrf
+                            <input type="text" name="name" required placeholder="Nom de la nouvelle rubrique..." class="px-3.5 py-2 border border-gray-300 dark:border-zinc-700 bg-white dark:bg-[#121212] dark:text-gray-100 text-sm focus:border-amber-700 outline-none">
+                            <button type="submit" class="bg-black dark:bg-amber-700 text-white px-4 py-2 text-xs uppercase tracking-widest font-bold hover:bg-amber-800 transition-colors whitespace-nowrap">
+                                + Ajouter la rubrique
+                            </button>
+                        </form>
+                    </div>
+
+                    @error('name')
+                        <p class="text-red-500 text-xs font-semibold mb-4">{{ $message }}</p>
+                    @enderror
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b border-gray-200 dark:border-zinc-800 text-xs uppercase tracking-widest text-gray-500">
+                                    <th class="py-3 px-3">Nom de la rubrique</th>
+                                    <th class="py-3 px-3">Slug</th>
+                                    <th class="py-3 px-3 text-center">Articles liés</th>
+                                    <th class="py-3 px-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
+                                @foreach($allCategories as $cat)
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-zinc-900/50">
+                                        <td class="py-3 px-3">
+                                            <form action="{{ route('admin.categories.update', $cat->id) }}" method="POST" class="flex items-center gap-2">
+                                                @csrf
+                                                @method('PUT')
+                                                <input type="text" name="name" value="{{ $cat->name }}" required class="px-2.5 py-1 border border-gray-200 dark:border-zinc-700 bg-transparent focus:border-amber-700 outline-none font-semibold text-sm">
+                                                <button type="submit" class="border border-gray-300 dark:border-zinc-700 px-2.5 py-1 text-[10px] uppercase tracking-wider font-bold hover:border-amber-700 hover:text-amber-700 dark:hover:text-amber-400 transition-colors">
+                                                    Renommer
+                                                </button>
+                                            </form>
+                                        </td>
+                                        <td class="py-3 px-3 text-xs text-gray-500 font-mono">{{ $cat->slug }}</td>
+                                        <td class="py-3 px-3 text-center font-semibold">{{ $cat->articles_count }}</td>
+                                        <td class="py-3 px-3 text-right">
+                                            <form action="{{ route('admin.categories.destroy', $cat->id) }}" method="POST" class="inline" onsubmit="return confirm('Supprimer la rubrique « {{ $cat->name }} » ?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 px-2.5 py-1 text-[11px] uppercase tracking-wider font-bold hover:bg-red-600 hover:text-white transition-colors">
+                                                    Supprimer
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 

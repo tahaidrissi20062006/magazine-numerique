@@ -59,11 +59,15 @@
                 <div>
                     <label for="categorie" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">Rubrique</label>
                     <select id="categorie" name="categorie" required class="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 bg-white dark:bg-[#121212] dark:text-gray-100 focus:border-amber-700 outline-none transition-colors">
-                        <option value="Culture" {{ old('categorie', $article->categorie) === 'Culture' ? 'selected' : '' }}>Culture</option>
-                        <option value="Mode" {{ old('categorie', $article->categorie) === 'Mode' ? 'selected' : '' }}>Mode</option>
-                        <option value="Art" {{ old('categorie', $article->categorie) === 'Art' ? 'selected' : '' }}>Art</option>
-                        <option value="Style de vie" {{ old('categorie', $article->categorie) === 'Style de vie' ? 'selected' : '' }}>Style de vie</option>
+                        @foreach($allCategories as $cat)
+                            <option value="{{ $cat->name }}" {{ old('categorie', $article->categorie) === $cat->name ? 'selected' : '' }}>
+                                {{ $cat->name }}
+                            </option>
+                        @endforeach
                     </select>
+                    @error('categorie')
+                        <p class="text-red-500 text-xs mt-1 font-semibold">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div>

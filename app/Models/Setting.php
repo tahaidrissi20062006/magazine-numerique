@@ -9,18 +9,32 @@ class Setting extends Model
 {
     protected $fillable = ['key', 'value'];
 
-    public static function get(string $key, mixed $default = null): mixed
+    protected static ?array $memoryCache = null;
+
+    public static function allCached(): array
     {
+        if (static::$memoryCache !== null) {
+            return static::$memoryCache;
+        }
+
         try {
-            return Cache::rememberForever("setting.{$key}", function () use ($key, $default) {
-                $setting = static::where('key', $key)->first();
-                return ($setting && $setting->value !== null && $setting->value !== '')
-                    ? $setting->value
-                    : $default;
+            static::$memoryCache = Cache::remember('settings.all', 86400, function () {
+                return static::query()->pluck('value', 'key')->toArray();
             });
         } catch (\Throwable) {
-            return $default;
+            static::$memoryCache = [];
         }
+
+        return static::$memoryCache;
+    }
+
+    public static function get(string $key, mixed $default = null): mixed
+    {
+        $all = static::allCached();
+
+        return (isset($all[$key]) && $all[$key] !== null && $all[$key] !== '')
+            ? $all[$key]
+            : $default;
     }
 
     public static function set(string $key, mixed $value): void
@@ -30,6 +44,7 @@ class Setting extends Model
             ['value' => $value]
         );
 
-        Cache::forget("setting.{$key}");
+        static::$memoryCache = null;
+        Cache::forget('settings.all');
     }
 }

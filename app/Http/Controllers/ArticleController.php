@@ -22,14 +22,17 @@ class ArticleController extends Controller
             $query->whereIn('user_id', $followedIds);
         }
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('titre', 'like', "%{$search}%")
-                  ->orWhere('extrait', 'like', "%{$search}%")
-                  ->orWhere('contenu', 'like', "%{$search}%");
-            });
-        }
+       if ($request->filled('search')) {
+         $search = trim($request->input('search'));
+         if (mb_strlen($search) >= 3) {
+             $query->whereFullText(['titre', 'extrait', 'contenu'], $search);
+         } else {
+             $query->where(function ($q) use ($search) {
+                 $q->where('titre', 'like', "%{$search}%")
+                   ->orWhere('extrait', 'like', "%{$search}%");
+             });
+         }
+     }
 
         if ($request->filled('categorie')) {
             $query->where('categorie', $request->input('categorie'));
@@ -78,7 +81,8 @@ class ArticleController extends Controller
         } else {
             $sessionKey = 'viewed_article_' . $article->id;
             if (!session()->has($sessionKey)) {
-                $article->increment('views');
+                Article::whereKey($article->id)->increment('views');
+                $article->views++;
                 session()->put($sessionKey, true);
             }
         }

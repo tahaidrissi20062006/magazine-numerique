@@ -31,6 +31,14 @@ class Article extends Model
                 $article->slug = static::generateUniqueSlug($article->titre, $article->id);
             }
         });
+
+        static::saved(function () {
+            Category::clearCache();
+        });
+
+        static::deleted(function () {
+            Category::clearCache();
+        });
     }
 
     public static function generateUniqueSlug(string $titre, ?int $ignoreId = null): string

@@ -27,6 +27,7 @@ class CategoryController extends Controller
             'name' => trim($validated['name']),
             'slug' => Str::slug($validated['name']),
         ]);
+        Category::clearCache();
 
         return redirect()->route('dashboard')->with('success', 'Nouvelle rubrique ajoutée avec succès.');
     }
@@ -55,6 +56,7 @@ class CategoryController extends Controller
         if ($oldName !== $newName) {
             Article::where('categorie', $oldName)->update(['categorie' => $newName]);
         }
+        Category::clearCache();
 
         return redirect()->route('dashboard')->with('success', 'Rubrique mise à jour avec succès.');
     }
@@ -67,10 +69,12 @@ class CategoryController extends Controller
 
 
         if ($category->articles()->exists()) {
+            Category::clearCache();
             return redirect()->route('dashboard')->with('error', "Impossible de supprimer « {$category->name} » car des articles y sont encore rattachés.");
         }
 
         $category->delete();
+        Category::clearCache();
 
         return redirect()->route('dashboard')->with('success', 'Rubrique supprimée avec succès.');
     }

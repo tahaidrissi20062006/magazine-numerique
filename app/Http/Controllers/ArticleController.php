@@ -22,16 +22,12 @@ class ArticleController extends Controller
             $query->whereIn('user_id', $followedIds);
         }
 
-       if ($request->filled('search')) {
+      if ($request->filled('search')) {
          $search = trim($request->input('search'));
-         if (mb_strlen($search) >= 3) {
-             $query->whereFullText(['titre', 'extrait', 'contenu'], $search);
-         } else {
-             $query->where(function ($q) use ($search) {
-                 $q->where('titre', 'like', "%{$search}%")
-                   ->orWhere('extrait', 'like', "%{$search}%");
-             });
-         }
+         $query->where(function ($q) use ($search) {
+             $q->where('titre', 'like', "%{$search}%")
+               ->orWhere('extrait', 'like', "%{$search}%");
+         });
      }
 
         if ($request->filled('categorie')) {

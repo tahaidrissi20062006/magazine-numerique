@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $article->titre }} - L'Époque</title>
+    <title>{{ $article->titre }} - {{ setting('site_name', "L'Époque") }}</title>
 
     <!-- Balises Open Graph pour les aperçus réseaux sociaux -->
     <meta property="og:type" content="article">
-    <meta property="og:site_name" content="L'Époque">
+    <meta property="og:site_name" content="{{ setting('site_name', "L'Époque") }}">
     <meta property="og:title" content="{{ $article->titre }}">
     <meta property="og:description" content="{{ $article->extrait }}">
     <meta property="og:url" content="{{ url()->current() }}">
@@ -33,12 +33,13 @@
         .rich-content ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 1.25rem; }
         .rich-content li { margin-bottom: 0.4rem; }
     </style>
+    @include('partials.brand-head')
 </head>
 <body class="bg-[#faf9f6] dark:bg-[#121212] text-gray-900 dark:text-[#eceae4] antialiased font-sans transition-colors duration-300">
 
     <nav class="py-6 border-b border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#1a1a1a]">
         <div class="container mx-auto px-4 max-w-5xl flex flex-wrap justify-between items-center gap-4">
-            <a href="/" class="text-2xl font-serif font-bold dark:text-[#f5f3ee]">L'Époque</a>
+            <a href="/" class="text-2xl font-serif font-bold dark:text-[#f5f3ee]">{{ setting('site_name', "L'Époque") }}</a>
             <div class="flex flex-wrap items-center gap-4">
                 <button type="button" onclick="toggleDarkMode()" id="themeToggleBtn" class="border border-gray-300 dark:border-zinc-700 px-3 py-1.5 text-[11px] uppercase tracking-widest font-bold text-gray-700 dark:text-gray-200">
                     🌙 Mode sombre
@@ -85,7 +86,7 @@
                         {{ $article->user->name }}
                     </a>
                 @else
-                    <span class="font-semibold text-gray-800 dark:text-gray-200 not-italic">Rédaction L'Époque</span>
+                    <span class="font-semibold text-gray-800 dark:text-gray-200 not-italic">Rédaction {{ setting('site_name', "L'Époque") }}</span>
                 @endif
             </p>
             <p class="mt-2 text-xs uppercase tracking-widest text-gray-400 font-semibold">
@@ -142,7 +143,7 @@
         @if($article->isPublished())
             @php
                 $shareUrl = urlencode(url()->current());
-                $shareText = urlencode($article->titre . ' - L\'Époque');
+                $shareText = urlencode($article->titre . ' - ' . setting('site_name', "L'Époque"));
             @endphp
             <div class="mt-14 pt-8 border-t border-gray-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <span class="text-xs uppercase tracking-widest font-bold text-gray-500 dark:text-gray-400">Partager cet article :</span>

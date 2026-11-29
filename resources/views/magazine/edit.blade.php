@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modifier l'Article - L'Époque</title>
+    <title>Modifier l'Article - {{ setting('site_name', "L'Époque") }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = { darkMode: 'class' };
@@ -24,12 +24,13 @@
         .dark .ql-snow .ql-picker { color: #d4d4d8; }
         .dark .ql-snow .ql-picker-options { background-color: #1f1f23; border-color: #3f3f46; }
     </style>
+    @include('partials.brand-head')
 </head>
 <body class="bg-[#faf9f6] dark:bg-[#121212] text-gray-900 dark:text-[#eceae4] antialiased font-sans transition-colors duration-300">
 
     <nav class="py-6 border-b border-gray-200 dark:border-zinc-800 mb-10 bg-white dark:bg-[#1a1a1a]">
         <div class="container mx-auto px-4 max-w-4xl flex justify-between items-center">
-            <a href="/" class="text-2xl font-serif font-bold dark:text-[#f5f3ee]">L'Époque</a>
+            <a href="/" class="text-2xl font-serif font-bold dark:text-[#f5f3ee]">{{ setting('site_name', "L'Époque") }}</a>
             <div class="flex items-center gap-4">
                 <button type="button" onclick="toggleDarkMode()" id="themeToggleBtn" class="border border-gray-300 dark:border-zinc-700 px-3 py-1.5 text-[11px] uppercase tracking-widest font-bold text-gray-700 dark:text-gray-200">
                     🌙 Mode sombre

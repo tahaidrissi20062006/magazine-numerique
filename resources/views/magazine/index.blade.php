@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>L'Époque - Magazine Numérique</title>
+    <title>{{ setting('site_name', "L'Époque") }} - Magazine Numérique</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = { darkMode: 'class' };
@@ -16,6 +16,7 @@
         .font-serif { font-family: 'Playfair Display', serif; }
         .font-sans { font-family: 'Inter', sans-serif; }
     </style>
+    @include('partials.brand-head')
 </head>
 <body class="bg-[#faf9f6] dark:bg-[#121212] text-gray-800 dark:text-[#eceae4] font-sans antialiased transition-colors duration-300">
 
@@ -84,11 +85,21 @@
     <!-- En-tête éditorial centré + Barre de rubriques rapides -->
     <header class="pt-12 pb-6 border-b border-gray-300 dark:border-zinc-800 mb-10 transition-colors duration-300">
         <div class="container mx-auto px-4 text-center">
-            <p class="text-xs tracking-[0.25em] uppercase text-gray-500 dark:text-gray-400 mb-3">Art, Culture & Style de vie</p>
-            <h1 class="text-6xl md:text-7xl font-serif font-bold text-black dark:text-[#f5f3ee] tracking-tight">L'Époque</h1>
-            <p class="mt-4 italic text-gray-600 dark:text-gray-400 font-serif">Votre dose quotidienne de culture française</p>
+            <p class="text-xs tracking-[0.25em] uppercase text-gray-500 dark:text-gray-400 mb-3">
+                {{ setting('site_tagline', 'Art, Culture & Style de vie') }}
+            </p>
+            @if(setting('logo_path'))
+                <img src="{{ asset(setting('logo_path')) }}" alt="{{ setting('site_name', "L'Époque") }}" class="h-16 md:h-20 mx-auto object-contain">
+            @else
+                <h1 class="text-6xl md:text-7xl font-serif font-bold text-black dark:text-[#f5f3ee] tracking-tight">
+                    {{ setting('site_name', "L'Époque") }}
+                </h1>
+            @endif
+            <p class="mt-4 italic text-gray-600 dark:text-gray-400 font-serif">
+                {{ setting('site_subtitle', 'Votre dose quotidienne de culture française') }}
+            </p>
 
-           <!-- Onglets rapides par catégorie + Mes auteurs suivis -->
+            <!-- Onglets rapides par catégorie + Mes auteurs suivis -->
             <div class="mt-8 pt-6 border-t border-gray-200 dark:border-zinc-800 flex flex-wrap justify-center items-center gap-6 md:gap-10">
                 @php
                     $categories = ['Culture', 'Mode', 'Art', 'Style de vie'];
@@ -128,10 +139,10 @@
 
         <!-- Barre de recherche + Filtre par catégorie -->
         <form action="{{ route('article.index') }}" method="GET" class="bg-white dark:bg-[#1a1a1a] p-4 mb-10 border border-gray-200 dark:border-zinc-800 shadow-sm flex flex-col md:flex-row gap-4 items-center transition-colors duration-300">
-        @if(request()->boolean('abonnements'))
+            @if(request()->boolean('abonnements'))
                 <input type="hidden" name="abonnements" value="1">
-            @endif  
-        <input 
+            @endif
+            <input 
                 type="text" 
                 name="search" 
                 value="{{ request('search') }}" 
@@ -239,7 +250,7 @@
                             @if($article->image_url)
                                 <img src="{{ $article->image_url }}" alt="{{ $article->titre }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=800';">
                             @else
-                                <span class="text-gray-400 text-xs uppercase tracking-widest">L'Époque Illustration</span>
+                                <span class="text-gray-400 text-xs uppercase tracking-widest">{{ setting('site_name', "L'Époque") }} Illustration</span>
                             @endif
 
                             @auth
@@ -329,7 +340,7 @@
     </main>
 
     <footer class="py-8 border-t border-gray-200 dark:border-zinc-800 text-center text-xs text-gray-400 uppercase tracking-widest">
-        &copy; 2026 L'Époque. Tous droits réservés.
+        {{ setting('footer_text', "© 2026 L'Époque. Tous droits réservés.") }}
     </footer>
 
     <script>

@@ -2,8 +2,9 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Connexion - L'Époque</title>
+    <title>Connexion - {{ setting('site_name', "L'Époque") }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    @include('partials.brand-head')
 </head>
 <body class="bg-[#faf9f6] h-screen flex items-center justify-center">
     <div class="bg-white p-8 shadow-sm border border-gray-200 w-full max-w-md">

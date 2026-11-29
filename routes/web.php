@@ -6,6 +6,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoriteController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SettingController;
 
 // Pages accessibles par tout le monde
 Route::get('/', [ArticleController::class, 'index'])->name('article.index');
@@ -34,6 +35,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/profil/bio', [AuthorController::class, 'updateBio'])
         ->middleware('throttle:10,60')
         ->name('author.bio.update');    
+        // Paramètres globaux du site (White-Label Admin)
+    Route::get('/dashboard/parametres', [SettingController::class, 'edit'])->name('admin.settings.edit');
+    Route::put('/dashboard/parametres', [SettingController::class, 'update'])->name('admin.settings.update');
 
     // Commentaires
     Route::post('/article/{id}/commentaires', [CommentController::class, 'store'])

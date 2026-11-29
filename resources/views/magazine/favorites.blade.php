@@ -3,19 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>À lire plus tard - L'Époque</title>
+    <title>À lire plus tard - {{ setting('site_name', "L'Époque") }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
     <style>
         .font-serif { font-family: 'Playfair Display', serif; }
         .font-sans { font-family: 'Inter', sans-serif; }
     </style>
+    @include('partials.brand-head')
 </head>
 <body class="bg-[#faf9f6] text-gray-800 font-sans antialiased">
 
     <nav class="py-6 border-b border-gray-200 mb-12">
         <div class="container mx-auto px-4 flex justify-between items-center">
-            <a href="/" class="text-2xl font-serif font-bold">L'Époque</a>
+            <a href="/" class="text-2xl font-serif font-bold">{{ setting('site_name', "L'Époque") }}</a>
             <a href="/" class="text-sm uppercase tracking-widest font-semibold hover:text-amber-800 transition-colors">← Retour à l'accueil</a>
         </div>
     </nav>

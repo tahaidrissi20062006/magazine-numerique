@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $author->name }} - Profil Auteur | L'Époque</title>
+    <title>{{ $author->name }} - Profil Auteur | {{ setting('site_name', "L'Époque") }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = { darkMode: 'class' };
@@ -16,12 +16,13 @@
         .font-serif { font-family: 'Playfair Display', serif; }
         .font-sans { font-family: 'Inter', sans-serif; }
     </style>
+    @include('partials.brand-head')
 </head>
 <body class="bg-[#faf9f6] dark:bg-[#121212] text-gray-800 dark:text-[#eceae4] font-sans antialiased transition-colors duration-300">
 
     <nav class="py-6 border-b border-gray-200 dark:border-zinc-800 mb-12 bg-white dark:bg-[#1a1a1a]">
         <div class="container mx-auto px-4 max-w-6xl flex flex-wrap justify-between items-center gap-4">
-            <a href="/" class="text-2xl font-serif font-bold dark:text-[#f5f3ee]">L'Époque</a>
+            <a href="/" class="text-2xl font-serif font-bold dark:text-[#f5f3ee]">{{ setting('site_name', "L'Époque") }}</a>
             <div class="flex items-center gap-4">
                 <button type="button" onclick="toggleDarkMode()" id="themeToggleBtn" class="border border-gray-300 dark:border-zinc-700 px-3 py-1.5 text-[11px] uppercase tracking-widest font-bold text-gray-700 dark:text-gray-200">
                     🌙 Mode sombre
@@ -48,7 +49,7 @@
         <!-- En-tête Profil Auteur -->
         <section class="bg-white dark:bg-[#1a1a1a] p-8 border border-gray-200 dark:border-zinc-800 shadow-sm mb-14 max-w-3xl mx-auto text-center">
             <span class="text-xs uppercase tracking-widest font-bold {{ $author->role === 'admin' ? 'text-amber-700 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400' }}">
-                {{ $author->role === 'admin' ? 'Architecte & Rédacteur en chef' : 'Contributeur L\'Époque' }}
+                {{ $author->role === 'admin' ? 'Architecte & Rédacteur en chef' : 'Contributeur ' . setting('site_name', "L'Époque") }}
             </span>
             <h1 class="text-4xl font-serif font-bold text-black dark:text-[#f5f3ee] mt-2 mb-3">{{ $author->name }}</h1>
 
@@ -88,7 +89,7 @@
                     <label for="bio" class="block text-xs uppercase tracking-widest font-bold text-gray-600 dark:text-gray-400 mb-2">
                         Modifier ma biographie publique
                     </label>
-                    <textarea id="bio" name="bio" rows="3" placeholder="Présentez-vous en quelques lignes aux lecteurs de L'Époque..." class="w-full p-3 border border-gray-300 dark:border-zinc-700 bg-white dark:bg-[#121212] dark:text-gray-100 text-sm focus:border-amber-700 outline-none">{{ old('bio', $author->bio) }}</textarea>
+                    <textarea id="bio" name="bio" rows="3" placeholder="Présentez-vous en quelques lignes aux lecteurs de {{ setting('site_name', "L'Époque") }}..." class="w-full p-3 border border-gray-300 dark:border-zinc-700 bg-white dark:bg-[#121212] dark:text-gray-100 text-sm focus:border-amber-700 outline-none">{{ old('bio', $author->bio) }}</textarea>
                     @error('bio')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror

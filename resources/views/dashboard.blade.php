@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tableau de bord - L'Époque</title>
+    <title>Tableau de bord - {{ setting('site_name', "L'Époque") }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = { darkMode: 'class' };
@@ -16,13 +16,14 @@
         .font-serif { font-family: 'Playfair Display', serif; }
         .font-sans { font-family: 'Inter', sans-serif; }
     </style>
+    @include('partials.brand-head')
 </head>
 <body class="bg-[#faf9f6] dark:bg-[#121212] text-gray-800 dark:text-[#eceae4] font-sans antialiased transition-colors duration-300">
 
     <nav class="py-6 border-b border-gray-200 dark:border-zinc-800 mb-10 bg-white dark:bg-[#1a1a1a]">
         <div class="container mx-auto px-4 max-w-6xl flex flex-wrap justify-between items-center gap-4">
             <div class="flex items-center gap-4">
-                <a href="/" class="text-2xl font-serif font-bold text-black dark:text-[#f5f3ee]">L'Époque</a>
+                <a href="/" class="text-2xl font-serif font-bold text-black dark:text-[#f5f3ee]">{{ setting('site_name', "L'Époque") }}</a>
                 <span class="text-xs uppercase tracking-widest px-2.5 py-1 font-bold {{ Auth::user()->isAdmin() ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-300' : 'bg-gray-100 text-gray-700 dark:bg-zinc-800 dark:text-gray-300' }}">
                     {{ Auth::user()->isAdmin() ? 'Panneau Administrateur' : 'Espace Auteur' }}
                 </span>
@@ -38,6 +39,11 @@
                 <a href="{{ route('favorite.index') }}" class="text-xs uppercase tracking-widest font-bold text-amber-800 dark:text-amber-400 hover:underline">
                     🔖 À lire plus tard
                 </a>
+                @if(Auth::user()->isAdmin())
+                    <a href="{{ route('admin.settings.edit') }}" class="border border-amber-700 text-amber-800 dark:text-amber-400 px-3 py-1.5 text-xs uppercase tracking-widest font-bold hover:bg-amber-700 hover:text-white transition-colors">
+                        ⚙️ Paramètres du site
+                    </a>
+                @endif
                 <a href="{{ route('article.create') }}" class="bg-black dark:bg-amber-700 text-white px-4 py-2 text-xs uppercase tracking-widest font-bold hover:bg-amber-800 transition-colors">
                     + Nouvel article
                 </a>
@@ -67,7 +73,7 @@
             <section class="space-y-8">
                 <div>
                     <p class="text-xs uppercase tracking-widest text-amber-700 dark:text-amber-400 font-bold">Administration globale</p>
-                    <h1 class="text-3xl font-serif font-bold text-black dark:text-[#f5f3ee]">Statistiques de L'Époque</h1>
+                    <h1 class="text-3xl font-serif font-bold text-black dark:text-[#f5f3ee]">Statistiques de {{ setting('site_name', "L'Époque") }}</h1>
                 </div>
 
                 <!-- 4 Cartes KPI -->
@@ -192,7 +198,7 @@
                 <form action="{{ route('author.bio.update') }}" method="POST">
                     @csrf
                     @method('PUT')
-                    <textarea name="bio" rows="5" placeholder="Présentez-vous aux lecteurs de L'Époque..." class="w-full p-3 border border-gray-300 dark:border-zinc-700 bg-white dark:bg-[#121212] dark:text-gray-100 text-sm focus:border-amber-700 outline-none">{{ old('bio', $user->bio) }}</textarea>
+                    <textarea name="bio" rows="5" placeholder="Présentez-vous aux lecteurs de {{ setting('site_name', "L'Époque") }}..." class="w-full p-3 border border-gray-300 dark:border-zinc-700 bg-white dark:bg-[#121212] dark:text-gray-100 text-sm focus:border-amber-700 outline-none">{{ old('bio', $user->bio) }}</textarea>
                     @error('bio')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror

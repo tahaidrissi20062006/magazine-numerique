@@ -114,13 +114,11 @@ class ArticleController extends Controller
             'categorie' => 'required|string|exists:categories,name',
             'status'    => 'required|in:published,draft',
             'image_url' => 'nullable|url|starts_with:https://|max:500',
-            'image'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'image'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:1536',
         ]);
 
         if ($request->hasFile('image')) {
-            $imageName = Str::uuid() . '.' . $request->image->extension();
-            $request->image->move(public_path('images'), $imageName);
-            $validated['image_url'] = asset('images/' . $imageName);
+            $validated['image_url'] = $this->handleImageUpload($request);
         }
 
         $validated['user_id'] = Auth::id();
@@ -134,6 +132,7 @@ class ArticleController extends Controller
 
         return redirect()->route('article.index')->with('success', 'Article publié avec succès !');
     }
+
 
     public function edit($id)
     {
@@ -150,7 +149,7 @@ class ArticleController extends Controller
     {
         $article = Article::findOrFail($id);
 
-        if (Auth::id() !== $article->user_id) {
+        if (Auth::user()->role !== 'admin' && Auth::id() !== $article->user_id) {
             abort(403, 'Accès refusé : seul le créateur de cet article peut le modifier.');
         }
 
@@ -161,13 +160,13 @@ class ArticleController extends Controller
             'categorie' => 'required|string|exists:categories,name',
             'status'    => 'required|in:published,draft',
             'image_url' => 'nullable|url|starts_with:https://|max:500',
-            'image'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'image'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:1536',
         ]);
 
         if ($request->hasFile('image')) {
-            $imageName = Str::uuid() . '.' . $request->image->extension();
-            $request->image->move(public_path('images'), $imageName);
-            $validated['image_url'] = asset('images/' . $imageName);
+            $validated['image_url'] = $this->handleImageUpload($request);
+        } elseif (!$request->filled('image_url') && str_starts_with((string) $article->image_url, 'data:image/')) {
+            unset($validated['image_url']);
         }
 
         $article->update($validated);
@@ -190,5 +189,24 @@ class ArticleController extends Controller
         $article->delete();
 
         return redirect()->route('article.index')->with('success', 'Article supprimé !');
+    }
+    private function handleImageUpload(Request $request): string
+    {
+        $file = $request->file('image');
+        $targetDir = public_path('images');
+
+        if ((is_dir($targetDir) && is_writable($targetDir)) || (!is_dir($targetDir) && is_writable(public_path()))) {
+            if (!is_dir($targetDir)) {
+                mkdir($targetDir, 0755, true);
+            }
+            $imageName = Str::uuid() . '.' . $file->extension();
+            $file->move($targetDir, $imageName);
+            return asset('images/' . $imageName);
+        }
+
+        $mime = $file->getMimeType() ?: 'image/jpeg';
+        $base64 = base64_encode(file_get_contents($file->getRealPath()));
+
+        return "data:{$mime};base64,{$base64}";
     }
 }

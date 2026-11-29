@@ -81,7 +81,7 @@
 
             <div class="mb-6">
                 <label for="image_url" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">Lien de l'image de couverture (HTTPS)</label>
-                <input type="url" id="image_url" name="image_url" value="{{ old('image_url', $article->image_url) }}" class="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 bg-white dark:bg-[#121212] dark:text-gray-100 focus:border-amber-700 outline-none transition-colors" placeholder="https://images.unsplash.com/...">
+                <input type="url" id="image_url" name="image_url" value="{{ old('image_url', str_starts_with((string) $article->image_url, 'data:image/') ? '' : $article->image_url) }}" class="w-full px-4 py-3 border border-gray-300 dark:border-zinc-700 bg-white dark:bg-[#121212] dark:text-gray-100 focus:border-amber-700 outline-none transition-colors" placeholder="https://images.unsplash.com/...">
                 @error('image_url')
                     <p class="text-red-500 text-xs mt-1 font-semibold">{{ $message }}</p>
                 @enderror
